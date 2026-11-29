@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/*.user
+.git/
+.idea/
+.vs/
+.vscode/
+.claude/
+docker-compose*.yml
+**/Dockerfile
