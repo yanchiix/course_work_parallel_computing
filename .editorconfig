@@ -14,7 +14,7 @@ trim_trailing_whitespace = false
 [*.{json,yml,yaml}]
 indent_size = 2
 
-[*.{csproj,props,targets,xml,sln}]
+[*.{csproj,props,targets,xml,slnx,sln}]
 indent_size = 4
 
 [*.sln]

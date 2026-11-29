@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SearchCli/SearchCli.csproj" />
+    <Project Path="src/SearchServer/SearchServer.csproj" />
+  </Folder>
+</Solution>
