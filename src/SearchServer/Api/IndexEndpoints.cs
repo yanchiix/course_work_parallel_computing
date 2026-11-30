@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using SearchServer.Indexing;
 
@@ -17,7 +18,7 @@ public static class IndexEndpoints
         var (document, error) = await ApiErrors.ReadJsonObjectAsync(request, cancellationToken);
         if (document is null)
         {
-            return error ?? ApiErrors.Create(StatusCodes.Status400BadRequest, ApiErrors.InvalidJson, "Invalid request body.");
+            return (error ?? ApiErrors.BadRequest(ApiErrors.InvalidJson, "Invalid request body.")).ToResult();
         }
 
         int threads;
@@ -25,7 +26,7 @@ public static class IndexEndpoints
         {
             if (!TryReadThreads(document.RootElement, out threads, out var threadsError))
             {
-                return threadsError;
+                return threadsError.ToResult();
             }
         }
 
@@ -37,7 +38,7 @@ public static class IndexEndpoints
         }
         catch (IndexBuildInProgressException exception)
         {
-            return ApiErrors.Create(StatusCodes.Status409Conflict, ApiErrors.IndexBuildInProgress, exception.Message);
+            return new ApiError(StatusCodes.Status409Conflict, ApiErrors.IndexBuildInProgress, exception.Message).ToResult();
         }
     }
 
@@ -49,27 +50,26 @@ public static class IndexEndpoints
             : new StatsResponse(index.DocumentCount, index.BuildTimeMs, index.ThreadsUsed);
     }
 
-    private static bool TryReadThreads(JsonElement root, out int threads, out IResult error)
+    private static bool TryReadThreads(JsonElement root, out int threads, [NotNullWhen(false)] out ApiError? error)
     {
         threads = 0;
-        error = Results.Empty;
+        error = null;
 
         if (!root.TryGetProperty("threads", out var element) || element.ValueKind == JsonValueKind.Null)
         {
-            error = ApiErrors.Create(StatusCodes.Status400BadRequest, ApiErrors.InvalidThreads, "threads is required.");
+            error = ApiErrors.BadRequest(ApiErrors.InvalidThreads, "threads is required.");
             return false;
         }
 
         if (element.ValueKind != JsonValueKind.Number)
         {
-            error = ApiErrors.Create(StatusCodes.Status400BadRequest, ApiErrors.InvalidJson, "threads must be a number.");
+            error = ApiErrors.BadRequest(ApiErrors.InvalidJson, "threads must be a number.");
             return false;
         }
 
         if (!element.TryGetInt32(out threads) || threads < IndexService.MinThreads || threads > IndexService.MaxThreads)
         {
-            error = ApiErrors.Create(
-                StatusCodes.Status400BadRequest,
+            error = ApiErrors.BadRequest(
                 ApiErrors.InvalidThreads,
                 $"threads must be an integer from {IndexService.MinThreads} to {IndexService.MaxThreads}.");
             return false;
