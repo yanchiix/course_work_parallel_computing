@@ -18,6 +18,7 @@ builder.Services.AddSingleton<OllamaClient>();
 builder.Services.AddHostedService<OllamaWarmUpService>();
 
 builder.Services.AddSingleton<QueryExpander>();
+builder.Services.AddSingleton<KeywordSearcher>();
 
 // The API contract uses snake_case field names (doc_id, time_ms, ...).
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -37,5 +38,6 @@ app.Logger.LogInformation(
 
 app.MapHealthEndpoints();
 app.MapIndexEndpoints();
+app.MapSearchEndpoints();
 
 app.Run();
