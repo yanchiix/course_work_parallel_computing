@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# CLI for the search server, runs in Docker (no .NET needed): ./search "football match"
+# The server must be running: docker compose up
+set -euo pipefail
+dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec docker compose --progress quiet -f "$dir/docker-compose.yml" run --rm --quiet-pull cli "$@"
