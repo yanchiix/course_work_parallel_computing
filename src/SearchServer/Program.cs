@@ -3,6 +3,7 @@ using SearchServer.Api;
 using SearchServer.Dataset;
 using SearchServer.Indexing;
 using SearchServer.Ollama;
+using SearchServer.Search;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,8 +12,12 @@ builder.Services.AddSingleton(dataset);
 builder.Services.AddSingleton<IndexBuilder>();
 builder.Services.AddSingleton<IndexService>();
 
-var ollamaUrl = builder.Configuration["OLLAMA_URL"] ?? "http://localhost:11434";
-builder.Services.AddHttpClient<OllamaClient>(client => client.BaseAddress = new Uri(ollamaUrl.TrimEnd('/') + "/"));
+// One OllamaClient (and so one HttpClient) for the whole application.
+builder.Services.AddSingleton(OllamaOptions.FromConfiguration(builder.Configuration));
+builder.Services.AddSingleton<OllamaClient>();
+builder.Services.AddHostedService<OllamaWarmUpService>();
+
+builder.Services.AddSingleton<QueryExpander>();
 
 // The API contract uses snake_case field names (doc_id, time_ms, ...).
 builder.Services.ConfigureHttpJsonOptions(options =>
