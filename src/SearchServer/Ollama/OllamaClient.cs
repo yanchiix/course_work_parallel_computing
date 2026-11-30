@@ -27,6 +27,9 @@ public sealed class OllamaClient : IDisposable
     /// <summary>How long Ollama keeps the model in memory after a request.</summary>
     private const string KeepAlive = "1h";
 
+    /// <summary>Fixed sampling seed; with temperature 0 the same query gets the same expansion.</summary>
+    private const int GenerateSeed = 42;
+
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
@@ -91,7 +94,7 @@ public sealed class OllamaClient : IDisposable
             prompt,
             Stream: false,
             Format: "json",
-            new GenerateOptions(Temperature: 0, NumPredict: 128),
+            new GenerateOptions(Temperature: 0, Seed: GenerateSeed, NumPredict: 128),
             KeepAlive);
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -174,7 +177,7 @@ public sealed class OllamaClient : IDisposable
         GenerateOptions? Options,
         string KeepAlive);
 
-    private sealed record GenerateOptions(double Temperature, int NumPredict);
+    private sealed record GenerateOptions(double Temperature, int Seed, int NumPredict);
 
     private sealed record GenerateResponse(string? Response);
 }

@@ -81,7 +81,7 @@
 - `score` — `double` у діапазоні `[0, 1]` (нормалізований), `results` відсортовано за `score` за спаданням, не більше 10 результатів.
 - `snippet` — фрагмент тексту документа навколо першого збігу.
 - Ранжування — TF-IDF: `Σ weight(t) · tf(t,d)/|d| · ln(1 + N/df(t))`. Вага оригінального терміна 1.0, розширеного — 0.5, але сумарна вага всіх розширених ≤ половини ваги оригінальних. `score` ділиться на найкращий, тож перший результат має `1.0`. Однакові `score` — за `doc_id`.
-- Query expansion: Ollama `POST /api/generate` (`stream: false`, `format: json`), таймаут `OLLAMA_TIMEOUT_SECONDS` (10 с). Відповідь проходить через токенізатор індексу; дублікати й оригінальні терміни прибираються, максимум 10. Будь-яка проблема з Ollama → пошук тільки за оригінальними термінами; якщо Ollama недосяжна, розширення пропускається на 10 с.
+- Query expansion: Ollama `POST /api/generate` (`stream: false`, `format: json`, `temperature: 0`, `seed: 42` — той самий запит дає ті самі терміни), таймаут `OLLAMA_TIMEOUT_SECONDS` (10 с). Відповідь проходить через токенізатор індексу; дублікати й оригінальні терміни прибираються, максимум 10. Будь-яка проблема з Ollama → пошук тільки за оригінальними термінами; якщо Ollama недосяжна, розширення пропускається на 10 с.
 
 ### 2.2. REST
 
@@ -167,7 +167,8 @@
 { "stage": "error", "data": { "error": "invalid_query", "message": "Query must not be empty" } }
 ```
 
-- Звичайний HTTP-запит (не WebSocket upgrade) на `/ws/search` → `400`.
+- Звичайний HTTP-запит (не WebSocket upgrade) на `/ws/search` → `400 websocket_required`.
+- Повідомлення клієнта — текстове, не більше 16 КБ (більше → `error` `invalid_json`). Закриття клієнтом → сервер відповідає close `1000`; зупинка сервера → close `1001`.
 
 ### 2.4. Помилки REST
 
@@ -186,6 +187,7 @@
 | `mode` не `"keyword"` | 400 | `invalid_mode` |
 | `threads` відсутній, не ціле, `< 1` або `> 64` | 400 | `invalid_threads` |
 | `Content-Type` не `application/json` | 415 | `unsupported_media_type` |
+| Звичайний HTTP-запит (без WebSocket upgrade) на `/ws/search` | 400 | `websocket_required` |
 | Пошук (REST або WS) до першої побудови індексу | 409 | `index_not_built` |
 | `POST /api/index`, поки вже йде побудова | 409 | `index_build_in_progress` |
 | Непередбачена помилка | 500 | `internal_error` (без stack trace у відповіді) |

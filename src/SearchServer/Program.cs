@@ -20,6 +20,7 @@ builder.Services.AddHostedService<OllamaWarmUpService>();
 builder.Services.AddSingleton<QueryExpander>();
 builder.Services.AddSingleton<KeywordSearcher>();
 builder.Services.AddSingleton<SearchPipeline>();
+builder.Services.AddSingleton<SearchWebSocketHandler>();
 
 // The API contract uses snake_case field names (doc_id, time_ms, ...).
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -31,6 +32,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 var app = builder.Build();
 
 app.UseInternalErrorHandler();
+app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(30) });
 
 app.Logger.LogInformation(
     "Dataset path: {DatasetPath} (exists: {DatasetExists})",
@@ -40,5 +42,6 @@ app.Logger.LogInformation(
 app.MapHealthEndpoints();
 app.MapIndexEndpoints();
 app.MapSearchEndpoints();
+app.Map("/ws/search", (HttpContext context, SearchWebSocketHandler handler) => handler.HandleAsync(context));
 
 app.Run();
