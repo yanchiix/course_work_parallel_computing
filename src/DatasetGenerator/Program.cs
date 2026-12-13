@@ -21,9 +21,9 @@ Console.WriteLine($"Target size:       {settings.TotalBytes:N0} bytes ({settings
 Console.WriteLine($"Seed:              {settings.Seed}");
 Console.WriteLine($"Threads:           {settings.Threads}");
 
-if (settings.Documents < 10_000 || settings.TotalBytes < 1_000_000_000)
+if (settings.Documents < 10_000 || settings.TotalBytes < 2_000_000_000)
 {
-    Console.WriteLine("Warning: below the coursework minimum (10 000 documents, 1 GB).");
+    Console.WriteLine("Warning: below the coursework minimum (10 000 documents, 2 GB).");
 }
 
 Directory.CreateDirectory(settings.OutputPath);

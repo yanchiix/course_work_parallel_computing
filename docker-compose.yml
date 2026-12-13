@@ -34,8 +34,10 @@ services:
     environment:
       DATASET_PATH: /data/dataset
       DATASET_DOCUMENTS: ${DATASET_DOCUMENTS:-20000}
-      DATASET_TOTAL_BYTES: ${DATASET_TOTAL_BYTES:-1073741824}
+      DATASET_TOTAL_BYTES: ${DATASET_TOTAL_BYTES:-2147483648}
       DATASET_SEED: ${DATASET_SEED:-42}
+      # Empty: the number of logical cores.
+      DATASET_THREADS: ${DATASET_THREADS:-}
     # Generates the dataset into the volume and exits.
     # Skipped (a marker file with the same parameters exists) on repeated runs.
     volumes:
@@ -72,7 +74,7 @@ services:
       dockerfile: src/SearchCli/Dockerfile
     profiles: ["cli"]
     environment:
-      SEARCH_SERVER_URL: http://search-server:8080
+      SEARCH_SERVER_URL: ${SEARCH_SERVER_URL:-http://search-server:8080}
 
 volumes:
   ollama-models:

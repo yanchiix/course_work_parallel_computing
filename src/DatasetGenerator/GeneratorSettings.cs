@@ -13,7 +13,7 @@ internal sealed record GeneratorSettings(string OutputPath, int Documents, long 
 
     public const string DefaultOutputPath = "/data/dataset";
     public const int DefaultDocuments = 20_000;
-    public const long DefaultTotalBytes = 1L << 30; // 1 GiB
+    public const long DefaultTotalBytes = 2L << 30; // 2 GiB
     public const ulong DefaultSeed = 42;
 
     /// <summary>Lower bound on a single document; the generator always writes at least a title and a paragraph.</summary>
