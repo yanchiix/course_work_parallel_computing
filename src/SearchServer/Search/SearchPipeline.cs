@@ -86,7 +86,9 @@ public sealed class SearchPipeline
             error = new ApiError(
                 StatusCodes.Status409Conflict,
                 ApiErrors.IndexNotBuilt,
-                "The index has not been built yet. Call POST /api/index first.");
+                _indexService.IsBuilding
+                    ? "The index is being built right now. Try again in a few seconds."
+                    : "The index has not been built yet. Build it with POST /api/index.");
             return false;
         }
 

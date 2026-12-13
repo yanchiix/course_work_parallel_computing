@@ -1,7 +1,7 @@
 "use strict";
 
 const STAGES = ["query_expansion", "keyword_search", "done"];
-const HEALTH_INTERVAL_MS = 10_000;
+const REFRESH_INTERVAL_MS = 5_000;
 const HEALTH_TIMEOUT_MS = 5_000;
 const RECONNECT_MIN_MS = 1_000;
 const RECONNECT_MAX_MS = 10_000;
@@ -24,7 +24,6 @@ const STOP_WORDS = new Set((
 
 // What the user can do about an error; other codes show only the server's message.
 const ERROR_HINTS = {
-    index_not_built: "The index has not been built yet. Choose the number of threads and press “Build index”.",
     index_build_in_progress: "An index build is already running. Wait until it finishes.",
     invalid_query: "Enter a word or a phrase to search for.",
     invalid_threads: "Enter a whole number of threads from 1 to 64.",
@@ -295,10 +294,6 @@ async function buildIndex(event) {
         if (response.ok) {
             const documents = body.documents_indexed.toLocaleString("en-US");
             showMessage(indexMessage, "ok", `Indexed ${documents} documents in ${formatMs(body.time_ms)}.`);
-            if (searchMessage.dataset.code === "index_not_built" && search === null) {
-                searchMessage.hidden = true;
-                resetStages();
-            }
         } else {
             showMessage(indexMessage, "error", describeError(body), body.error);
         }
@@ -324,6 +319,13 @@ async function refreshStats() {
             // The server was restarted: the "Indexed ..." message is about an index that is gone.
             indexMessage.hidden = true;
         }
+
+        if (built && searchMessage.dataset.code === "index_not_built" && search === null) {
+            // The server builds the index at startup, so it can appear without pressing the button.
+            searchMessage.dataset.code = "";
+            searchMessage.hidden = true;
+            resetStages();
+        }
     } catch {
         // The server is unreachable: the status line says so, and reconnecting refreshes the statistics.
     }
@@ -343,7 +345,10 @@ async function refreshHealth() {
 
 searchForm.addEventListener("submit", startSearch);
 indexForm.addEventListener("submit", buildIndex);
-setInterval(refreshHealth, HEALTH_INTERVAL_MS);
+setInterval(() => {
+    refreshHealth();
+    refreshStats();
+}, REFRESH_INTERVAL_MS);
 refreshHealth();
 refreshStats();
 connect();

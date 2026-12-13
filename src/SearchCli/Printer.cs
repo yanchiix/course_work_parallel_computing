@@ -62,7 +62,6 @@ internal static class Printer
     {
         return error.Code switch
         {
-            "index_not_built" => "The index has not been built yet. Build it first: search index --threads 4",
             "index_build_in_progress" => "An index build is already running. Try again when it has finished.",
             null => $"Server error: {error.Message}",
             _ => $"{error.Message} ({error.Code}, HTTP {error.StatusCode})",

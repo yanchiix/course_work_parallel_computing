@@ -40,6 +40,9 @@ public sealed class IndexService
     /// <summary>The latest complete index, or <c>null</c> before the first build.</summary>
     public InvertedIndex? Current => Volatile.Read(ref _current);
 
+    /// <summary>True while a build is running (the startup one or one requested through the API).</summary>
+    public bool IsBuilding => Volatile.Read(ref _building) != 0;
+
     /// <exception cref="IndexBuildInProgressException">Another build is running.</exception>
     public InvertedIndex Build(int threads)
     {

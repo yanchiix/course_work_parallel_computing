@@ -51,6 +51,8 @@ services:
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b}
       OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-10}
       DATASET_PATH: /data/dataset
+      # Threads for the index build at startup. Empty: the number of logical cores.
+      INDEX_THREADS: ${INDEX_THREADS:-}
     ports:
       - "${SEARCH_SERVER_PORT:-8080}:8080"
     volumes:

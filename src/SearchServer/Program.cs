@@ -11,6 +11,8 @@ var dataset = DatasetOptions.FromConfiguration(builder.Configuration);
 builder.Services.AddSingleton(dataset);
 builder.Services.AddSingleton<IndexBuilder>();
 builder.Services.AddSingleton<IndexService>();
+builder.Services.AddSingleton(IndexOptions.FromConfiguration(builder.Configuration));
+builder.Services.AddHostedService<StartupIndexService>();
 
 // One OllamaClient (and so one HttpClient) for the whole application.
 builder.Services.AddSingleton(OllamaOptions.FromConfiguration(builder.Configuration));
