@@ -37,6 +37,7 @@
 - Shell-скрипти, що потрапляють у контейнер, — **тільки з LF** (розробка на Windows; CRLF ламає `#!/bin/sh`). Тримай це в `.gitattributes`.
 - Модель Ollama: **`qwen2.5:1.5b`** (легка, працює на CPU). Значення за замовчуванням для `OLLAMA_MODEL`; та сама назва — у README.
 - CLI (`src/SearchCli`) теж працює без .NET: сервіс `cli` у профілі `cli` (не стартує з `docker compose up`) і обгортки в корені — `search` (bash, LF, біт виконання в git) та `search.cmd` (CRLF), обидві викликають `docker compose run --rm cli`. Без `.ps1`. Адреса сервера — `SEARCH_SERVER_URL` або `--server`.
+- Web UI — статичні файли `src/SearchServer/wwwroot` (HTML, CSS, JS без фреймворків і без збірки), їх віддає `search-server` на `/`. Пошук — тільки через `/ws/search`. Список стоп-слів в `app.js` (для підсвічування) має збігатися з `Tokenizer.cs`.
 
 ### 1.3.1. Датасет
 

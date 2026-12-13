@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Search engine</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231f5fbf' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5 15 15'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <header class="header">
+        <h1>Search engine</h1>
+        <ul class="statuses" aria-label="System status">
+            <li class="status" id="status-server" data-state="unknown">Server: <span>checking</span></li>
+            <li class="status" id="status-ollama" data-state="unknown">Ollama: <span>checking</span></li>
+            <li class="status" id="status-socket" data-state="unknown">WebSocket: <span>connecting</span></li>
+        </ul>
+    </header>
+
+    <main class="layout">
+        <div class="search">
+            <form class="search-form" id="search-form">
+                <label class="visually-hidden" for="query">Search query</label>
+                <input id="query" type="text" maxlength="500" placeholder="For example, football match" autocomplete="off" autofocus>
+                <button id="search-button" type="submit" disabled>Search</button>
+            </form>
+
+            <div class="message" id="search-message" role="alert" hidden></div>
+
+            <section class="panel" aria-labelledby="pipeline-title">
+                <h2 id="pipeline-title">Pipeline</h2>
+                <ol class="stages">
+                    <li class="stage" data-stage="query_expansion" data-state="idle">
+                        <span class="stage-name">query_expansion</span>
+                        <span class="stage-time"></span>
+                    </li>
+                    <li class="stage" data-stage="keyword_search" data-state="idle">
+                        <span class="stage-name">keyword_search</span>
+                        <span class="stage-time"></span>
+                    </li>
+                    <li class="stage" data-stage="done" data-state="idle">
+                        <span class="stage-name">done</span>
+                        <span class="stage-time"></span>
+                    </li>
+                </ol>
+                <dl class="expansion" id="expansion" hidden>
+                    <dt>Original query</dt>
+                    <dd><span class="tag tag-original" id="expansion-original"></span></dd>
+                    <dt>Added by LLM</dt>
+                    <dd id="expansion-terms"></dd>
+                </dl>
+            </section>
+
+            <section id="results" aria-labelledby="results-title" hidden>
+                <div class="results-header">
+                    <h2 id="results-title">Results</h2>
+                    <span id="results-summary"></span>
+                </div>
+                <ol class="results" id="results-list"></ol>
+            </section>
+        </div>
+
+        <aside class="panel" aria-labelledby="index-title">
+            <h2 id="index-title">Index</h2>
+            <dl class="stats">
+                <dt>Documents</dt>
+                <dd id="stats-documents">–</dd>
+                <dt>Build time</dt>
+                <dd id="stats-time">–</dd>
+                <dt>Threads used</dt>
+                <dd id="stats-threads">–</dd>
+            </dl>
+            <form class="index-form" id="index-form">
+                <label for="threads">Threads (1–64)</label>
+                <input id="threads" type="number" min="1" max="64" step="1" value="4" required>
+                <button id="index-button" type="submit">Build index</button>
+            </form>
+            <div class="message" id="index-message" role="status" hidden></div>
+        </aside>
+    </main>
+</body>
+</html>

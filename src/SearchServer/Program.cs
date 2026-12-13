@@ -32,6 +32,15 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 var app = builder.Build();
 
 app.UseInternalErrorHandler();
+
+// Web UI: static files from wwwroot, index.html at "/". "no-cache" makes browsers revalidate (ETag),
+// so a rebuilt image never runs with stale scripts.
+app.UseDefaultFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache",
+});
+
 app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(30) });
 
 app.Logger.LogInformation(
